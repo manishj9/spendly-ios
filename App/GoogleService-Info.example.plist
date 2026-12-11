@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Placeholder only. Download your real GoogleService-Info.plist from the Firebase console
+         and add it to the app target. The real file is gitignored. -->
+    <key>PROJECT_ID</key><string>your-firebase-project-id</string>
+    <key>BUNDLE_ID</key><string>com.yourname.spendly</string>
+</dict>
+</plist>

@@ -1,0 +1,345 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 60;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		07EB1ACDF08029061E91017E /* SpendlyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D334EF2683D42BCF17E3841C /* SpendlyApp.swift */; };
+		6EC840F9BE3FA047F7F52FAA /* AuthService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3ACC2CD0D3D303DAC08565B1 /* AuthService.swift */; };
+		B6A765AA347B31E666B4E5AE /* AuthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EBD6A412328A158D960BDE2 /* AuthView.swift */; };
+		627F4DFE162AF62E47AC14F8 /* AccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 185E10DD0FB321D5EC6D24B8 /* AccountView.swift */; };
+		C80DE462DB444B6C630228BC /* FirestoreRemoteStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44A525A01E4A16CF61CBABE1 /* FirestoreRemoteStore.swift */; };
+		4CE9790D5ACA9B9D32834304 /* SpendlyCore in Frameworks */ = {isa = PBXBuildFile; productRef = EAA4236799211BF3ED805F77 /* SpendlyCore */; };
+		F952B75AED60B34B1F44464A /* SpendlyUI in Frameworks */ = {isa = PBXBuildFile; productRef = E40C22BE62674CBED0D32018 /* SpendlyUI */; };
+		B3D0CE030B0ACFA0488AECBB /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 6FFF015924CE57EA0596F03C /* FirebaseAuth */; };
+		8179502FA76A31C5F7BE8C57 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = D7296AD344D1EC8F8C0EAF89 /* FirebaseCore */; };
+		C5A58E9E8385B71EB5F53814 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = D1AA1A73C7E9B49A67F6E96E /* FirebaseFirestore */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		8ACB87D00C5AB3E7817804F3 /* Spendly.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Spendly.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D334EF2683D42BCF17E3841C /* SpendlyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpendlyApp.swift; sourceTree = "<group>"; };
+		3ACC2CD0D3D303DAC08565B1 /* AuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthService.swift; sourceTree = "<group>"; };
+		1EBD6A412328A158D960BDE2 /* AuthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthView.swift; sourceTree = "<group>"; };
+		185E10DD0FB321D5EC6D24B8 /* AccountView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountView.swift; sourceTree = "<group>"; };
+		44A525A01E4A16CF61CBABE1 /* FirestoreRemoteStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirestoreRemoteStore.swift; sourceTree = "<group>"; };
+		433698516F921351A33D896A /* GoogleService-Info.example.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.example.plist"; sourceTree = "<group>"; };
+		6257FC33A9F72C91CD6D8603 /* Spendly.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Spendly.entitlements; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		2A98605289D3711F8DD4F52C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4CE9790D5ACA9B9D32834304 /* SpendlyCore in Frameworks */,
+				F952B75AED60B34B1F44464A /* SpendlyUI in Frameworks */,
+				B3D0CE030B0ACFA0488AECBB /* FirebaseAuth in Frameworks */,
+				8179502FA76A31C5F7BE8C57 /* FirebaseCore in Frameworks */,
+				C5A58E9E8385B71EB5F53814 /* FirebaseFirestore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		5981B34164EB4BF0634BCF6B = {
+			isa = PBXGroup;
+			children = (
+				51C494B4B528103C83E55EB6 /* App */,
+				F63A78E5413F0F63EEE437E0 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		51C494B4B528103C83E55EB6 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				D334EF2683D42BCF17E3841C /* SpendlyApp.swift */,
+				EC17B81E2AE0A0F35EADC7E4 /* Firebase */,
+				433698516F921351A33D896A /* GoogleService-Info.example.plist */,
+				6257FC33A9F72C91CD6D8603 /* Spendly.entitlements */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		EC17B81E2AE0A0F35EADC7E4 /* Firebase */ = {
+			isa = PBXGroup;
+			children = (
+				3ACC2CD0D3D303DAC08565B1 /* AuthService.swift */,
+				1EBD6A412328A158D960BDE2 /* AuthView.swift */,
+				185E10DD0FB321D5EC6D24B8 /* AccountView.swift */,
+				44A525A01E4A16CF61CBABE1 /* FirestoreRemoteStore.swift */,
+			);
+			path = Firebase;
+			sourceTree = "<group>";
+		};
+		F63A78E5413F0F63EEE437E0 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				8ACB87D00C5AB3E7817804F3 /* Spendly.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		58CB53EF8136218C6B8B75E8 /* Spendly */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 74DCE85B829D7EBD9B5739D9 /* Build configuration list for PBXNativeTarget "Spendly" */;
+			buildPhases = (
+				91F21B3A342F18659FF636BD /* Sources */,
+				2A98605289D3711F8DD4F52C /* Frameworks */,
+				12927B6BAD122B72CEB72337 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Spendly;
+			packageProductDependencies = (
+				EAA4236799211BF3ED805F77 /* SpendlyCore */,
+				E40C22BE62674CBED0D32018 /* SpendlyUI */,
+				6FFF015924CE57EA0596F03C /* FirebaseAuth */,
+				D7296AD344D1EC8F8C0EAF89 /* FirebaseCore */,
+				D1AA1A73C7E9B49A67F6E96E /* FirebaseFirestore */,
+			);
+			productName = Spendly;
+			productReference = 8ACB87D00C5AB3E7817804F3 /* Spendly.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		38B2CAE4F9694E2F202A70EA /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1620;
+				LastUpgradeCheck = 1620;
+			};
+			buildConfigurationList = D0219565B17F6D8610480EEB /* Build configuration list for PBXProject "Spendly" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 5981B34164EB4BF0634BCF6B;
+			packageReferences = (
+				4E2F7A056F36C6D7C3BF2519 /* XCLocalSwiftPackageReference "." */,
+				BEECD5F57A711FB495F2170C /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+			);
+			productRefGroup = F63A78E5413F0F63EEE437E0 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				58CB53EF8136218C6B8B75E8 /* Spendly */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		12927B6BAD122B72CEB72337 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		91F21B3A342F18659FF636BD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				07EB1ACDF08029061E91017E /* SpendlyApp.swift in Sources */,
+				6EC840F9BE3FA047F7F52FAA /* AuthService.swift in Sources */,
+				B6A765AA347B31E666B4E5AE /* AuthView.swift in Sources */,
+				627F4DFE162AF62E47AC14F8 /* AccountView.swift in Sources */,
+				C80DE462DB444B6C630228BC /* FirestoreRemoteStore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		017FD24CB7A9771E6BBFFDDB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		944EF008C549BD5CBE71807F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		F701EE762DF17B67F7EBF94A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS = YES;
+				CODE_SIGN_ENTITLEMENTS = App/Spendly.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Spendly;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.yourname.spendly";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		33594A414AA3B04FC9DB78C4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS = YES;
+				CODE_SIGN_ENTITLEMENTS = App/Spendly.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Spendly;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.yourname.spendly";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		D0219565B17F6D8610480EEB /* Build configuration list for PBXProject "Spendly" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				017FD24CB7A9771E6BBFFDDB /* Debug */,
+				944EF008C549BD5CBE71807F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		74DCE85B829D7EBD9B5739D9 /* Build configuration list for PBXNativeTarget "Spendly" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F701EE762DF17B67F7EBF94A /* Debug */,
+				33594A414AA3B04FC9DB78C4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		4E2F7A056F36C6D7C3BF2519 /* XCLocalSwiftPackageReference "." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = .;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		BEECD5F57A711FB495F2170C /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 11.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		EAA4236799211BF3ED805F77 /* SpendlyCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4E2F7A056F36C6D7C3BF2519 /* XCLocalSwiftPackageReference "." */;
+			productName = SpendlyCore;
+		};
+		E40C22BE62674CBED0D32018 /* SpendlyUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4E2F7A056F36C6D7C3BF2519 /* XCLocalSwiftPackageReference "." */;
+			productName = SpendlyUI;
+		};
+		6FFF015924CE57EA0596F03C /* FirebaseAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BEECD5F57A711FB495F2170C /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAuth;
+		};
+		D7296AD344D1EC8F8C0EAF89 /* FirebaseCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BEECD5F57A711FB495F2170C /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCore;
+		};
+		D1AA1A73C7E9B49A67F6E96E /* FirebaseFirestore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BEECD5F57A711FB495F2170C /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFirestore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 38B2CAE4F9694E2F202A70EA /* Project object */;
+}
