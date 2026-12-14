@@ -124,27 +124,27 @@ public extension Font {
 /// `.font()` calls so the hierarchy stays consistent and a type change happens in one place.
 public enum Typography {
     /// Amount-entry fields (add/edit expense, recurring rule).
-    public static let display = Font.lexend(48, weight: .bold, relativeTo: .largeTitle)
+    public static let display = Font.lexend(43, weight: .bold, relativeTo: .largeTitle)
     /// The dashboard's "spent this month" figure.
-    public static let heroNumber = Font.lexend(40, weight: .bold, relativeTo: .largeTitle)
+    public static let heroNumber = Font.lexend(36, weight: .bold, relativeTo: .largeTitle)
     /// The budget editor's overall-amount field.
-    public static let budgetNumber = Font.lexend(36, weight: .bold, relativeTo: .largeTitle)
+    public static let budgetNumber = Font.lexend(32, weight: .bold, relativeTo: .largeTitle)
     /// App name / screen title.
-    public static let largeTitle = Font.lexend(28, weight: .bold, relativeTo: .title)
+    public static let largeTitle = Font.lexend(25, weight: .bold, relativeTo: .title)
     /// The currency symbol/code beside an amount field.
-    public static let currencyPrefix = Font.lexend(24, weight: .medium, relativeTo: .title2)
+    public static let currencyPrefix = Font.lexend(21, weight: .medium, relativeTo: .title2)
     /// Section headers ("Budget", "Last 6 months", …).
-    public static let headline = Font.lexend(18, weight: .semibold, relativeTo: .headline)
-    public static let body = Font.lexend(17, weight: .regular, relativeTo: .body)
-    public static let bodyMedium = Font.lexend(17, weight: .medium, relativeTo: .body)
-    public static let bodySemibold = Font.lexend(17, weight: .semibold, relativeTo: .body)
-    public static let subheadline = Font.lexend(15, weight: .medium, relativeTo: .subheadline)
-    public static let subheadlineSemibold = Font.lexend(15, weight: .semibold, relativeTo: .subheadline)
-    public static let footnote = Font.lexend(13, weight: .regular, relativeTo: .footnote)
-    public static let footnoteMedium = Font.lexend(13, weight: .medium, relativeTo: .footnote)
-    public static let footnoteSemibold = Font.lexend(13, weight: .semibold, relativeTo: .footnote)
-    public static let caption = Font.lexend(12, weight: .medium, relativeTo: .caption)
-    public static let caption2 = Font.lexend(11, weight: .medium, relativeTo: .caption2)
+    public static let headline = Font.lexend(16, weight: .semibold, relativeTo: .headline)
+    public static let body = Font.lexend(15, weight: .regular, relativeTo: .body)
+    public static let bodyMedium = Font.lexend(15, weight: .medium, relativeTo: .body)
+    public static let bodySemibold = Font.lexend(15, weight: .semibold, relativeTo: .body)
+    public static let subheadline = Font.lexend(13, weight: .medium, relativeTo: .subheadline)
+    public static let subheadlineSemibold = Font.lexend(13, weight: .semibold, relativeTo: .subheadline)
+    public static let footnote = Font.lexend(12, weight: .regular, relativeTo: .footnote)
+    public static let footnoteMedium = Font.lexend(12, weight: .medium, relativeTo: .footnote)
+    public static let footnoteSemibold = Font.lexend(12, weight: .semibold, relativeTo: .footnote)
+    public static let caption = Font.lexend(11, weight: .medium, relativeTo: .caption)
+    public static let caption2 = Font.lexend(10, weight: .medium, relativeTo: .caption2)
 
     /// Navigation bar titles and tab bar labels are UIKit chrome SwiftUI's `Font` can't reach;
     /// this puts them on Lexend too, so the one call from `SpendlyApp.init()` finishes the type
@@ -155,8 +155,8 @@ public enum Typography {
         // state, so the accent color has to be named explicitly here or both bars fall back to
         // system blue instead of AccentColor.
         let tint = UIColor(named: "AccentColor") ?? .systemGreen
-        let largeTitleFont = UIFont(name: "Lexend-Bold", size: 34) ?? .systemFont(ofSize: 34, weight: .bold)
-        let titleFont = UIFont(name: "Lexend-SemiBold", size: 17) ?? .systemFont(ofSize: 17, weight: .semibold)
+        let largeTitleFont = UIFont(name: "Lexend-Bold", size: 30) ?? .systemFont(ofSize: 30, weight: .bold)
+        let titleFont = UIFont(name: "Lexend-SemiBold", size: 15) ?? .systemFont(ofSize: 15, weight: .semibold)
         let navAppearance = UINavigationBarAppearance()
         navAppearance.configureWithDefaultBackground()
         navAppearance.titleTextAttributes = [.font: titleFont]
@@ -166,7 +166,7 @@ public enum Typography {
         UINavigationBar.appearance().compactAppearance = navAppearance
         UINavigationBar.appearance().tintColor = tint
 
-        let tabFont = UIFont(name: "Lexend-Medium", size: 11) ?? .systemFont(ofSize: 11, weight: .medium)
+        let tabFont = UIFont(name: "Lexend-Medium", size: 10) ?? .systemFont(ofSize: 10, weight: .medium)
         let itemAppearance = UITabBarItemAppearance()
         itemAppearance.normal.titleTextAttributes = [.font: tabFont]
         itemAppearance.selected.titleTextAttributes = [.font: tabFont, .foregroundColor: tint]
