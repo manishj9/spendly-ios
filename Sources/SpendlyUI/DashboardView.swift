@@ -37,6 +37,9 @@ public struct DashboardView: View {
             }
             .background(Color.appBackground)
             .navigationTitle("Summary")
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button { editingBudget = true } label: { Label("Budget", systemImage: "target") }

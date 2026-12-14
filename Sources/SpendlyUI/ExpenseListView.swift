@@ -104,6 +104,9 @@ public struct ExpenseListView: View {
                 .background(Color.appBackground)
             }
             .navigationTitle("Expenses")
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button { showingRecurring = true } label: { Label("Recurring", systemImage: "repeat") }

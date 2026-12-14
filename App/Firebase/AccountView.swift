@@ -48,6 +48,7 @@ struct AccountView: View {
             }
             .background(Color.appBackground)
             .navigationTitle("Account")
+            .navigationBarTitleDisplayMode(.inline)
             .disabled(isDeleting)
             .overlay { if isDeleting { ProgressView() } }
             .alert("Delete your account?", isPresented: $isConfirmingDelete) {
