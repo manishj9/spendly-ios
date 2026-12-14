@@ -10,6 +10,7 @@ public final class RecurringExpense {
     public var amountMinor: Int
     public var categoryRaw: String
     public var note: String
+    public var currencyCode: String = Money.homeCurrency
     /// 1...31. Clamped to the actual month length when generating (e.g. 31 becomes Feb's 28/29).
     public var dayOfMonth: Int
     public var isActive: Bool
@@ -20,11 +21,13 @@ public final class RecurringExpense {
     public var lastGeneratedMonth: Date?
 
     public init(id: UUID = UUID(), amountMinor: Int, category: ExpenseCategory, note: String = "",
-               dayOfMonth: Int, startMonth: Date, isActive: Bool = true) {
+               dayOfMonth: Int, startMonth: Date, isActive: Bool = true,
+               currencyCode: String = Money.homeCurrency) {
         self.id = id
         self.amountMinor = amountMinor
         self.categoryRaw = category.rawValue
         self.note = note
+        self.currencyCode = currencyCode
         self.dayOfMonth = dayOfMonth
         self.startMonth = startMonth
         self.isActive = isActive

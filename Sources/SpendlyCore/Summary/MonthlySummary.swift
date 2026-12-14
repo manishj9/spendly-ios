@@ -19,9 +19,13 @@ public struct MonthlySummary: Equatable, Sendable {
     public let byCategory: [CategoryTotal]
     /// Ascending by day; only days that have spending.
     public let byDay: [DayTotal]
+    /// Expenses this month logged in a currency other than `Money.homeCurrency` — excluded from
+    /// every total above (there's no conversion rate to combine them with), but counted here so
+    /// the UI can say they exist rather than silently dropping them.
+    public let otherCurrencyCount: Int
 
     public init(entries: [(date: Date, category: ExpenseCategory, amountMinor: Int)],
-                month: Date, calendar: Calendar = .current) {
+                month: Date, calendar: Calendar = .current, otherCurrencyCount: Int = 0) {
         let inMonth = entries.filter { calendar.isDate($0.date, equalTo: month, toGranularity: .month) }
         totalMinor = inMonth.reduce(0) { $0 + $1.amountMinor }
 
@@ -32,39 +36,54 @@ public struct MonthlySummary: Equatable, Sendable {
         byDay = Dictionary(grouping: inMonth, by: { calendar.startOfDay(for: $0.date) })
             .map { DayTotal(day: $0.key, totalMinor: $0.value.reduce(0) { $0 + $1.amountMinor }) }
             .sorted { $0.day < $1.day }
+
+        self.otherCurrencyCount = otherCurrencyCount
     }
 
     public init(expenses: [Expense], month: Date, calendar: Calendar = .current) {
-        self.init(entries: expenses.filter { !$0.isDeleted }
-                    .map { ($0.date, $0.category, $0.amountMinor) },
-                  month: month, calendar: calendar)
+        let active = expenses.filter { !$0.isDeleted }
+        let home = active.filter { $0.currencyCode == Money.homeCurrency }
+        let otherInMonth = active
+            .filter { $0.currencyCode != Money.homeCurrency }
+            .filter { calendar.isDate($0.date, equalTo: month, toGranularity: .month) }
+            .count
+        self.init(entries: home.map { ($0.date, $0.category, $0.amountMinor) },
+                  month: month, calendar: calendar, otherCurrencyCount: otherInMonth)
     }
 
     public static func == (lhs: MonthlySummary, rhs: MonthlySummary) -> Bool {
         lhs.totalMinor == rhs.totalMinor && lhs.byCategory == rhs.byCategory && lhs.byDay == rhs.byDay
+            && lhs.otherCurrencyCount == rhs.otherCurrencyCount
     }
 
-    /// How this month's spending looks against each budget: overall first, then by category,
-    /// largest fraction of its budget first so the one most worth worrying about leads.
-    public func budgetProgress(budgets: [Budget]) -> [BudgetProgress] {
-        budgets.map { budget in
-            let spent = budget.category
-                .map { category in byCategory.first { $0.category == category }?.totalMinor ?? 0 }
-                ?? totalMinor
-            return BudgetProgress(category: budget.category, budgetMinor: budget.amountMinor, spentMinor: spent)
-        }.sorted { $0.fraction > $1.fraction }
+
+    /// Total spend per month for the `count` months ending at `month` (inclusive), oldest first.
+    /// A month with no spending still appears with a zero total, so a trend chart has no gaps.
+    public static func trend(entries: [(date: Date, category: ExpenseCategory, amountMinor: Int)],
+                             endingAt month: Date, months count: Int,
+                             calendar: Calendar = .current) -> [MonthlyTrend] {
+        let endMonth = calendar.date(from: calendar.dateComponents([.year, .month], from: month))!
+        return (0..<count).reversed().map { offset in
+            let bucket = calendar.date(byAdding: .month, value: -offset, to: endMonth)!
+            let total = entries
+                .filter { calendar.isDate($0.date, equalTo: bucket, toGranularity: .month) }
+                .reduce(0) { $0 + $1.amountMinor }
+            return MonthlyTrend(month: bucket, totalMinor: total)
+        }
+    }
+
+    public static func trend(expenses: [Expense], endingAt month: Date, months count: Int,
+                             calendar: Calendar = .current) -> [MonthlyTrend] {
+        trend(entries: expenses.filter { !$0.isDeleted && $0.currencyCode == Money.homeCurrency }
+                .map { ($0.date, $0.category, $0.amountMinor) },
+              endingAt: month, months: count, calendar: calendar)
     }
 }
 
-/// One budget line on the dashboard: a limit and what's actually been spent against it.
-public struct BudgetProgress: Equatable, Sendable, Identifiable {
-    /// `nil` is the overall monthly budget; otherwise the limit for just that category.
-    public var category: ExpenseCategory?
-    public var budgetMinor: Int
-    public var spentMinor: Int
-
-    public var id: String { category?.rawValue ?? "overall" }
-    /// 0...1+ ; can exceed 1 when over budget.
-    public var fraction: Double { budgetMinor > 0 ? Double(spentMinor) / Double(budgetMinor) : 0 }
-    public var isOverBudget: Bool { spentMinor > budgetMinor }
+/// One point on the spending-trend chart: a month and what was spent in it.
+public struct MonthlyTrend: Equatable, Sendable, Identifiable {
+    /// First-of-month marker.
+    public var month: Date
+    public var totalMinor: Int
+    public var id: Date { month }
 }

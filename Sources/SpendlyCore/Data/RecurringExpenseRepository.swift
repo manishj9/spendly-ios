@@ -16,24 +16,27 @@ public final class RecurringExpenseRepository {
 
     @discardableResult
     public func add(amountMinor: Int, category: ExpenseCategory, note: String = "",
-                    dayOfMonth: Int) throws -> RecurringExpense {
+                    dayOfMonth: Int, currencyCode: String = Money.homeCurrency) throws -> RecurringExpense {
         guard amountMinor > 0 else { throw ExpenseError.invalidAmount }
         guard (1...31).contains(dayOfMonth) else { throw ExpenseError.invalidDayOfMonth }
         let rule = RecurringExpense(amountMinor: amountMinor, category: category, note: note,
-                                    dayOfMonth: dayOfMonth, startMonth: startOfMonth(now()))
+                                    dayOfMonth: dayOfMonth, startMonth: startOfMonth(now()),
+                                    currencyCode: currencyCode)
         context.insert(rule)
         try context.save()
         return rule
     }
 
+    /// `currencyCode: nil` (the default) leaves the rule's currency as it was.
     public func update(_ rule: RecurringExpense, amountMinor: Int, category: ExpenseCategory,
-                       note: String, dayOfMonth: Int) throws {
+                       note: String, dayOfMonth: Int, currencyCode: String? = nil) throws {
         guard amountMinor > 0 else { throw ExpenseError.invalidAmount }
         guard (1...31).contains(dayOfMonth) else { throw ExpenseError.invalidDayOfMonth }
         rule.amountMinor = amountMinor
         rule.category = category
         rule.note = note
         rule.dayOfMonth = dayOfMonth
+        if let currencyCode { rule.currencyCode = currencyCode }
         try context.save()
     }
 
@@ -66,7 +69,8 @@ public final class RecurringExpenseRepository {
             var month = rule.lastGeneratedMonth.map { nextMonth($0) } ?? rule.startMonth
             while month <= currentMonth {
                 try expenseRepo.add(amountMinor: rule.amountMinor, category: rule.category,
-                                    note: rule.note, date: dateClamped(day: rule.dayOfMonth, inMonth: month))
+                                    note: rule.note, date: dateClamped(day: rule.dayOfMonth, inMonth: month),
+                                    currencyCode: rule.currencyCode)
                 rule.lastGeneratedMonth = month
                 created += 1
                 month = nextMonth(month)
