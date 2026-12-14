@@ -47,7 +47,7 @@ struct AuthView: View {
                     }
 
                     if let errorMessage {
-                        Text(errorMessage).font(Typography.footnote).foregroundStyle(Color.dangerColor)
+                        ErrorBanner(errorMessage)
                     }
 
                     VStack(spacing: 12) {
@@ -77,11 +77,10 @@ struct AuthView: View {
 
     private var header: some View {
         VStack(spacing: 8) {
-            Image(systemName: "creditcard.fill")
-                .font(.system(size: 28, weight: .medium))
-                .foregroundStyle(.white)
+            Image("LogoMark")
+                .resizable()
                 .frame(width: 64, height: 64)
-                .background(Color.brand, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             Text("Spendly").font(Typography.largeTitle)
             Text(isSignUp ? "Create your account to sync expenses across devices."
                           : "Track daily expenses and stay on budget, effortlessly.")
@@ -214,7 +213,7 @@ private struct ForgotPasswordView: View {
                         .cardStyle()
 
                     if let errorMessage {
-                        Text(errorMessage).font(Typography.footnote).foregroundStyle(Color.dangerColor)
+                        ErrorBanner(errorMessage)
                     }
 
                     Button("Send reset link", action: submit)

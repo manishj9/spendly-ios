@@ -27,13 +27,14 @@ struct SpendlyApp: App {
         WindowGroup {
             Group {
                 if auth.isLoading {
-                    ProgressView()
+                    SplashView().transition(.opacity)
                 } else if let userID = auth.userID {
                     SignedInRoot(userID: userID).id(userID)
                 } else {
                     AuthView()
                 }
             }
+            .animation(.easeInOut(duration: 0.25), value: auth.isLoading)
             .environment(auth)
             .tint(Color.brand)
             .task { auth.start() }

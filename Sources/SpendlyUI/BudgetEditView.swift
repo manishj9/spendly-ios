@@ -19,7 +19,7 @@ struct BudgetEditView: View {
                 VStack(spacing: Metrics.sectionSpacing) {
                     categoryCard
                     if let errorMessage {
-                        Text(errorMessage).font(Typography.footnote).foregroundStyle(Color.dangerColor)
+                        ErrorBanner(errorMessage)
                     }
                     Text("You'll see a warning at 80% of a limit, and an alert when you go over.")
                         .font(Typography.caption).foregroundStyle(.secondary)

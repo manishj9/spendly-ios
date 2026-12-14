@@ -40,7 +40,7 @@ struct AccountView: View {
                     .cardStyle()
 
                     if let errorMessage {
-                        Text(errorMessage).font(Typography.footnote).foregroundStyle(Color.dangerColor)
+                        ErrorBanner(errorMessage)
                     }
                 }
                 .padding(.horizontal, Metrics.pageMargin)

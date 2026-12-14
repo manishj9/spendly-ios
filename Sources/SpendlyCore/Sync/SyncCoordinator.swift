@@ -90,6 +90,14 @@ public final class SyncCoordinator {
         task = nil
     }
 
+    /// `SignedInRoot` recreates this on every sign-in/sign-out (`.id(userID)`), so nothing but
+    /// this `deinit` is guaranteed to run when the old one is torn down. Without it, the network
+    /// listener `Task` — and the `NWPathMonitor` it owns — would keep running until the next
+    /// network change let the loop's `[weak self]` guard finally return.
+    deinit {
+        task?.cancel()
+    }
+
     public func refreshPending() {
         pendingCount = (try? repository.pendingCount()) ?? pendingCount
     }
