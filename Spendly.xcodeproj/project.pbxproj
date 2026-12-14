@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		07EB1ACDF08029061E91017E /* SpendlyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D334EF2683D42BCF17E3841C /* SpendlyApp.swift */; };
+		132B115030CFE3F3001F6545 /* Media.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 132B114F30CFE3F3001F6545 /* Media.xcassets */; };
 		13C6E84C30CC20BB00D96DEC /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 13C6E84B30CC20BB00D96DEC /* GoogleService-Info.plist */; };
 		4CE9790D5ACA9B9D32834304 /* SpendlyCore in Frameworks */ = {isa = PBXBuildFile; productRef = EAA4236799211BF3ED805F77 /* SpendlyCore */; };
 		627F4DFE162AF62E47AC14F8 /* AccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 185E10DD0FB321D5EC6D24B8 /* AccountView.swift */; };
@@ -21,6 +22,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		132B114F30CFE3F3001F6545 /* Media.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Media.xcassets; sourceTree = "<group>"; };
 		13C6E84B30CC20BB00D96DEC /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		185E10DD0FB321D5EC6D24B8 /* AccountView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountView.swift; sourceTree = "<group>"; };
 		1EBD6A412328A158D960BDE2 /* AuthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthView.swift; sourceTree = "<group>"; };
@@ -53,6 +55,7 @@
 				D334EF2683D42BCF17E3841C /* SpendlyApp.swift */,
 				EC17B81E2AE0A0F35EADC7E4 /* Firebase */,
 				6257FC33A9F72C91CD6D8603 /* Spendly.entitlements */,
+				132B114F30CFE3F3001F6545 /* Media.xcassets */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -149,6 +152,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				132B115030CFE3F3001F6545 /* Media.xcassets in Resources */,
 				13C6E84C30CC20BB00D96DEC /* GoogleService-Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
