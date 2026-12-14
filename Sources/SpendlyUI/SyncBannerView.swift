@@ -9,15 +9,18 @@ struct SyncBannerView: View {
         HStack(spacing: 8) {
             if sync.status == .syncing { ProgressView().controlSize(.small) }
             else { Image(systemName: symbol) }
-            Text(label).font(.footnote.weight(.medium))
+            Text(label).font(Typography.footnoteMedium)
             Spacer()
             if case .failed = sync.status {
-                Button("Retry") { Task { await sync.syncNow() } }.font(.footnote.weight(.semibold))
+                Button("Retry") { Task { await sync.syncNow() } }
+                    .buttonStyle(PressableStyle())
+                    .font(Typography.footnoteSemibold)
             }
         }
-        .padding(.horizontal, 16).padding(.vertical, 8)
+        .padding(.horizontal, Metrics.pageMargin).padding(.vertical, 8)
         .foregroundStyle(tint)
         .background(tint.opacity(0.12))
+        .animation(.easeOut(duration: 0.2), value: sync.status)
         .accessibilityElement(children: .combine)
     }
 
@@ -41,8 +44,8 @@ struct SyncBannerView: View {
     private var tint: Color {
         switch sync.status {
         case .offline: .orange
-        case .failed: .red
-        default: sync.pendingCount > 0 ? .blue : .green
+        case .failed: .dangerColor
+        default: sync.pendingCount > 0 ? .brand : .success
         }
     }
 }

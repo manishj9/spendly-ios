@@ -39,6 +39,10 @@ final class AuthService {
 
     func signOut() throws { try Auth.auth().signOut() }
 
+    func sendPasswordReset(email: String) async throws {
+        try await Auth.auth().sendPasswordReset(withEmail: email)
+    }
+
     // MARK: - Sign in with Apple
 
     /// Call while building the `ASAuthorizationAppleIDRequest` and set its `nonce` to the

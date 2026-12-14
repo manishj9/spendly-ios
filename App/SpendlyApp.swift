@@ -11,6 +11,7 @@ struct SpendlyApp: App {
     private let container: ModelContainer
 
     init() {
+        Typography.configureGlobalAppearance()
         FirebaseApp.configure()
         // SwiftData is our offline cache. Firestore's own disk cache is off so a queued write
         // can't hang our sync engine while the device is offline.
@@ -34,6 +35,7 @@ struct SpendlyApp: App {
                 }
             }
             .environment(auth)
+            .tint(Color.brand)
             .task { auth.start() }
         }
         .modelContainer(container)

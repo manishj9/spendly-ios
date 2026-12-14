@@ -2,111 +2,52 @@ import XCTest
 import SwiftData
 @testable import SpendlyCore
 
-@MainActor
-final class BudgetRepositoryTests: XCTestCase {
-    private func makeRepo() throws -> BudgetRepository {
-        let container = try SpendlyStore.makeContainer(inMemory: true)
-        return BudgetRepository(context: ModelContext(container))
+final class BudgetTests: XCTestCase {
+    private func summary(_ entries: [(ExpenseCategory, Int)]) -> MonthlySummary {
+        let now = Date()
+        return MonthlySummary(entries: entries.map { (now, $0.0, $0.1) }, month: now)
     }
 
-    func testSetAndReadOverallBudget() throws {
-        let repo = try makeRepo()
-        try repo.setBudget(for: nil, amountMinor: 20_000_00)
-
-        XCTAssertEqual(try repo.overallBudget()?.amountMinor, 20_000_00)
-        XCTAssertEqual(try repo.allBudgets().count, 1)
+    func testLevelsAtThresholds() {
+        XCTAssertEqual(BudgetStatus(category: .food, limitMinor: 10_000, spentMinor: 7_999).level, .ok)
+        XCTAssertEqual(BudgetStatus(category: .food, limitMinor: 10_000, spentMinor: 8_000).level, .warning)
+        XCTAssertEqual(BudgetStatus(category: .food, limitMinor: 10_000, spentMinor: 10_000).level, .warning)
+        XCTAssertEqual(BudgetStatus(category: .food, limitMinor: 10_000, spentMinor: 10_001).level, .over)
     }
 
-    func testSettingBudgetTwiceUpdatesInPlace() throws {
-        let repo = try makeRepo()
-        try repo.setBudget(for: .food, amountMinor: 5_000_00)
-        try repo.setBudget(for: .food, amountMinor: 7_500_00)
+    func testFractionIsCappedAndRemainingCanGoNegative() {
+        let over = BudgetStatus(category: .bills, limitMinor: 10_000, spentMinor: 15_000)
+        XCTAssertEqual(over.fraction, 1)
+        XCTAssertEqual(over.remainingMinor, -5_000)
+    }
 
-        let all = try repo.allBudgets()
+    func testEvaluateOrdersMostUrgentFirstAndIgnoresZeroLimits() {
+        let result = BudgetStatus.evaluate(
+            limits: [.food: 10_000, .transport: 10_000, .bills: 10_000, .health: 0],
+            summary: summary([(.food, 12_000), (.transport, 8_500), (.bills, 100)]))
+        XCTAssertEqual(result.map(\.category), [.food, .transport, .bills])
+        XCTAssertEqual(result.map(\.level), [.over, .warning, .ok])
+    }
+
+    func testUnspentCategoryShowsZeroSpent() {
+        let result = BudgetStatus.evaluate(limits: [.health: 5_000], summary: summary([]))
+        XCTAssertEqual(result.first?.spentMinor, 0)
+        XCTAssertEqual(result.first?.level, .ok)
+    }
+
+    @MainActor
+    func testRepositoryUpsertsAndRemoves() throws {
+        let context = ModelContext(try SpendlyStore.makeContainer(inMemory: true))
+        let repo = BudgetRepository(context: context)
+
+        try repo.set(limitMinor: 10_000, for: .food)
+        try repo.set(limitMinor: 20_000, for: .food)          // update, not a duplicate
+        var all = try context.fetch(FetchDescriptor<Budget>())
         XCTAssertEqual(all.count, 1)
-        XCTAssertEqual(all.first?.amountMinor, 7_500_00)
-    }
+        XCTAssertEqual(all.first?.limitMinor, 20_000)
 
-    func testNilOrZeroAmountRemovesBudget() throws {
-        let repo = try makeRepo()
-        try repo.setBudget(for: .transport, amountMinor: 1_000_00)
-        XCTAssertEqual(try repo.allBudgets().count, 1)
-
-        try repo.setBudget(for: .transport, amountMinor: nil)
-        XCTAssertEqual(try repo.allBudgets().count, 0)
-    }
-
-    func testOverallAndCategoryBudgetsCoexist() throws {
-        let repo = try makeRepo()
-        try repo.setBudget(for: nil, amountMinor: 20_000_00)
-        try repo.setBudget(for: .food, amountMinor: 5_000_00)
-        try repo.setBudget(for: .transport, amountMinor: 2_000_00)
-
-        XCTAssertEqual(try repo.allBudgets().count, 3)
-        XCTAssertEqual(try repo.overallBudget()?.amountMinor, 20_000_00)
-    }
-}
-
-final class BudgetProgressTests: XCTestCase {
-    private func day(_ d: Int) -> Date {
-        var cal = Calendar(identifier: .gregorian)
-        cal.timeZone = TimeZone(identifier: "UTC")!
-        return cal.date(from: DateComponents(year: 2026, month: 6, day: d, hour: 12))!
-    }
-
-    func testOverallAndPerCategoryFractions() {
-        let summary = MonthlySummary(entries: [
-            (day(1), .food, 4_000_00),
-            (day(2), .transport, 1_000_00),
-        ], month: day(15))
-
-        let progress = summary.budgetProgress(budgets: [
-            Budget(category: nil, amountMinor: 10_000_00),
-            Budget(category: .food, amountMinor: 5_000_00),
-            Budget(category: .transport, amountMinor: 500_00),
-        ])
-
-        let overall = progress.first { $0.category == nil }
-        XCTAssertEqual(overall?.spentMinor, 5_000_00)
-        XCTAssertEqual(overall?.fraction, 0.5)
-        XCTAssertFalse(overall?.isOverBudget ?? true)
-
-        let food = progress.first { $0.category == .food }
-        XCTAssertEqual(food?.spentMinor, 4_000_00)
-        XCTAssertFalse(food?.isOverBudget ?? true)
-
-        let transport = progress.first { $0.category == .transport }
-        XCTAssertEqual(transport?.spentMinor, 1_000_00)
-        XCTAssertTrue(transport?.isOverBudget ?? false)
-        XCTAssertEqual(transport?.fraction, 2.0)
-    }
-
-    func testCategoryWithNoSpendingIsZeroNotMissing() {
-        let summary = MonthlySummary(entries: [(day(1), .food, 1_000_00)], month: day(15))
-        let progress = summary.budgetProgress(budgets: [Budget(category: .bills, amountMinor: 1_000_00)])
-
-        XCTAssertEqual(progress.first?.spentMinor, 0)
-        XCTAssertEqual(progress.first?.fraction, 0)
-    }
-
-    func testZeroBudgetDoesNotDivideByZero() {
-        let summary = MonthlySummary(entries: [(day(1), .food, 1_000_00)], month: day(15))
-        let progress = summary.budgetProgress(budgets: [Budget(category: .food, amountMinor: 0)])
-
-        XCTAssertEqual(progress.first?.fraction, 0)
-    }
-
-    func testSortedByMostOverspentFirst() {
-        let summary = MonthlySummary(entries: [
-            (day(1), .food, 1_000_00),
-            (day(1), .transport, 900_00),
-        ], month: day(15))
-
-        let progress = summary.budgetProgress(budgets: [
-            Budget(category: .food, amountMinor: 2_000_00),   // 50%
-            Budget(category: .transport, amountMinor: 500_00), // 180%
-        ])
-
-        XCTAssertEqual(progress.map(\.category), [.transport, .food])
+        try repo.set(limitMinor: nil, for: .food)             // remove
+        all = try context.fetch(FetchDescriptor<Budget>())
+        XCTAssertTrue(all.isEmpty)
     }
 }

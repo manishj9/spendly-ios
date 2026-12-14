@@ -44,4 +44,41 @@ final class LogicTests: XCTestCase {
         XCTAssertEqual(summary.totalMinor, 0)
         XCTAssertTrue(summary.byCategory.isEmpty)
     }
+
+    private var utc: Calendar {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "UTC")!
+        return cal
+    }
+
+    private func day(_ y: Int, _ m: Int, _ d: Int) -> Date {
+        utc.date(from: DateComponents(year: y, month: m, day: d, hour: 12))!
+    }
+
+    func testTrendCoversExactlyTheRequestedMonthsOldestFirst() {
+        let trend = MonthlySummary.trend(entries: [], endingAt: day(2026, 6, 15), months: 3, calendar: utc)
+
+        XCTAssertEqual(trend.count, 3)
+        XCTAssertEqual(trend.map { utc.component(.month, from: $0.month) }, [4, 5, 6])
+        XCTAssertTrue(trend.allSatisfy { $0.totalMinor == 0 })
+    }
+
+    func testTrendSumsEachMonthAndLeavesSpendingMonthsAtZero() {
+        let trend = MonthlySummary.trend(entries: [
+            (day(2026, 4, 1), .food, 1_000),
+            (day(2026, 4, 20), .transport, 500),
+            (day(2026, 6, 1), .bills, 2_000),
+        ], endingAt: day(2026, 6, 15), months: 3, calendar: utc)
+
+        XCTAssertEqual(trend.map(\.totalMinor), [1_500, 0, 2_000]) // Apr, May, Jun
+    }
+
+    func testTrendAcrossAYearBoundary() {
+        let trend = MonthlySummary.trend(entries: [(day(2025, 12, 10), .other, 999)],
+                                         endingAt: day(2026, 1, 5), months: 2, calendar: utc)
+
+        XCTAssertEqual(trend.map { utc.component(.year, from: $0.month) }, [2025, 2026])
+        XCTAssertEqual(trend.map { utc.component(.month, from: $0.month) }, [12, 1])
+        XCTAssertEqual(trend.map(\.totalMinor), [999, 0])
+    }
 }

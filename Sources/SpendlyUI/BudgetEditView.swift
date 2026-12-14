@@ -2,66 +2,74 @@ import SwiftUI
 import SwiftData
 import SpendlyCore
 
-/// Sheet for setting the overall monthly budget and an optional limit per category.
-/// Leaving a field blank removes that budget.
+/// Sheet for setting a monthly spending limit per category.
+/// Leaving a field blank removes that category's budget.
 struct BudgetEditView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Query private var budgets: [Budget]
 
-    @State private var overallText: String
-    @State private var categoryText: [ExpenseCategory: String]
+    @State private var categoryText: [ExpenseCategory: String] = [:]
     @State private var errorMessage: String?
-
-    init(budgets: [Budget]) {
-        let overall = budgets.first { $0.category == nil }
-        _overallText = State(initialValue: overall.map { Self.text(for: $0.amountMinor) } ?? "")
-
-        var byCategory: [ExpenseCategory: String] = [:]
-        for budget in budgets {
-            if let category = budget.category { byCategory[category] = Self.text(for: budget.amountMinor) }
-        }
-        _categoryText = State(initialValue: byCategory)
-    }
-
-    private static func text(for amountMinor: Int) -> String {
-        String(format: "%.2f", Double(amountMinor) / 100)
-    }
+    @State private var hasLoaded = false
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    TextField("Overall budget", text: $overallText)
-                        #if os(iOS)
-                        .keyboardType(.decimalPad)
-                        #endif
-                } footer: {
-                    Text("Leave a field blank to remove that budget.")
-                }
-                Section("By category") {
-                    ForEach(ExpenseCategory.allCases) { category in
-                        LabeledContent {
-                            TextField("None", text: binding(for: category))
-                                #if os(iOS)
-                                .keyboardType(.decimalPad)
-                                #endif
-                                .multilineTextAlignment(.trailing)
-                        } label: {
-                            Label(category.title, systemImage: category.symbol)
-                        }
+            ScrollView {
+                VStack(spacing: Metrics.sectionSpacing) {
+                    categoryCard
+                    if let errorMessage {
+                        Text(errorMessage).font(Typography.footnote).foregroundStyle(Color.dangerColor)
                     }
+                    Text("You'll see a warning at 80% of a limit, and an alert when you go over.")
+                        .font(Typography.caption).foregroundStyle(.secondary)
+                    Button("Save", action: save).buttonStyle(PrimaryButtonStyle())
                 }
-                if let errorMessage { Text(errorMessage).foregroundStyle(.red) }
+                .padding(.horizontal, Metrics.pageMargin)
+                .padding(.vertical, 16)
             }
+            .background(Color.appBackground)
             .navigationTitle("Budget")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button("Save", action: save) }
+            }
+            .onAppear(perform: load)
+        }
+    }
+
+    private func load() {
+        guard !hasLoaded else { return }
+        hasLoaded = true
+        for budget in budgets { categoryText[budget.category] = Self.text(for: budget.limitMinor) }
+    }
+
+    private static func text(for limitMinor: Int) -> String {
+        String(format: "%.2f", Double(limitMinor) / 100)
+    }
+
+    private var categoryCard: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(ExpenseCategory.allCases.enumerated()), id: \.element) { index, category in
+                if index > 0 { Divider().padding(.leading, 52) }
+                HStack(spacing: 12) {
+                    CategoryIcon(category: category, size: 32)
+                    Text(category.title).font(Typography.body)
+                    Spacer()
+                    TextField("None", text: binding(for: category))
+                        #if os(iOS)
+                        .keyboardType(.decimalPad)
+                        #endif
+                        .font(Typography.bodyMedium)
+                        .multilineTextAlignment(.trailing)
+                        .frame(width: 90)
+                }
+                .padding(.vertical, 8)
             }
         }
+        .cardStyle()
     }
 
     private func binding(for category: ExpenseCategory) -> Binding<String> {
@@ -71,9 +79,8 @@ struct BudgetEditView: View {
     private func save() {
         let repo = BudgetRepository(context: context)
         do {
-            try repo.setBudget(for: nil, amountMinor: Money.minorUnits(from: overallText))
             for category in ExpenseCategory.allCases {
-                try repo.setBudget(for: category, amountMinor: Money.minorUnits(from: categoryText[category] ?? ""))
+                try repo.set(limitMinor: Money.minorUnits(from: categoryText[category] ?? ""), for: category)
             }
             dismiss()
         } catch { errorMessage = error.localizedDescription }

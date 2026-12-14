@@ -5,9 +5,9 @@ import SpendlyCore
 public struct ExpenseListView: View {
     @Environment(\.modelContext) private var context
     @Environment(SyncCoordinator.self) private var sync
-    @Query(filter: #Predicate<Expense> { $0.isDeleted == false },
-           sort: \Expense.date, order: .reverse)
-    private var expenses: [Expense]
+    // Filtered in Swift, not in the query predicate: see ExpenseRepository.activeExpenses().
+    @Query(sort: \Expense.date, order: .reverse) private var allExpenses: [Expense]
+    private var expenses: [Expense] { allExpenses.filter { !$0.isDeleted } }
 
     @State private var editing: Expense?
     @State private var showingNew = false
@@ -27,31 +27,81 @@ public struct ExpenseListView: View {
         }
     }
 
-    private var isFiltering: Bool { selectedCategory != nil || !searchText.isEmpty }
+    private var filteredTotalMinor: Int { filteredExpenses.reduce(0) { $0 + $1.amountMinor } }
+
+    /// Newest day first; each day's own expenses keep the query's newest-first order.
+    private var groupedByDay: [(day: Date, expenses: [Expense])] {
+        let calendar = Calendar.current
+        let groups = Dictionary(grouping: filteredExpenses) { calendar.startOfDay(for: $0.date) }
+        return groups.keys.sorted(by: >).map { ($0, groups[$0] ?? []) }
+    }
 
     public var body: some View {
         NavigationStack {
             List {
-                ForEach(filteredExpenses) { expense in
-                    Button { editing = expense } label: { ExpenseRow(expense: expense) }
-                        .buttonStyle(.plain)
+                if !filteredExpenses.isEmpty {
+                    HStack {
+                        Text("\(filteredExpenses.count) expense\(filteredExpenses.count == 1 ? "" : "s")")
+                        Spacer()
+                        Text(Money.format(minor: filteredTotalMinor)).monospacedDigit()
+                    }
+                    .font(Typography.footnoteMedium)
+                    .foregroundStyle(.secondary)
+                    .listRowInsets(EdgeInsets(top: 0, leading: Metrics.pageMargin, bottom: 8, trailing: Metrics.pageMargin))
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
                 }
-                .onDelete(perform: delete)
+                ForEach(groupedByDay, id: \.day) { group in
+                    Section {
+                        ForEach(group.expenses) { expense in
+                            Button { editing = expense } label: { ExpenseRow(expense: expense) }
+                                .buttonStyle(PressableStyle())
+                                .listRowInsets(EdgeInsets(top: 4, leading: Metrics.pageMargin, bottom: 4, trailing: Metrics.pageMargin))
+                                .listRowSeparator(.hidden)
+                                .listRowBackground(Color.clear)
+                                .swipeActions(edge: .trailing) {
+                                    Button("Delete", role: .destructive) { delete(expense) }
+                                }
+                        }
+                    } header: {
+                        Text(dayLabel(group.day))
+                            .font(Typography.subheadlineSemibold)
+                            .foregroundStyle(.secondary)
+                            .textCase(nil)
+                    }
+                }
             }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .background(Color.appBackground)
             .overlay {
                 if expenses.isEmpty {
-                    ContentUnavailableView("No expenses yet", systemImage: "indianrupeesign.circle",
-                                           description: Text("Tap + to add your first expense. It works offline."))
+                    EmptyStateCard(symbol: "creditcard", title: "No expenses yet",
+                                   description: "Tap + to add your first expense. It works offline.")
+                        .padding(.horizontal, Metrics.pageMargin)
                 } else if filteredExpenses.isEmpty {
-                    ContentUnavailableView.search(text: searchText)
+                    EmptyStateCard(symbol: "magnifyingglass", title: "No Results",
+                                   description: "Check the spelling or try a new search.",
+                                   actionTitle: selectedCategory != nil || !searchText.isEmpty ? "Clear filter" : nil) {
+                        withAnimation(.easeOut(duration: 0.15)) {
+                            searchText = ""
+                            selectedCategory = nil
+                        }
+                    }
+                    .padding(.horizontal, Metrics.pageMargin)
                 }
             }
+            #if os(iOS)
+            .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search expenses")
+            #else
             .searchable(text: $searchText, prompt: "Search expenses")
+            #endif
             .safeAreaInset(edge: .top, spacing: 0) {
                 VStack(spacing: 0) {
                     SyncBannerView()
                     if !expenses.isEmpty { categoryFilterBar }
                 }
+                .background(Color.appBackground)
             }
             .navigationTitle("Expenses")
             .toolbar {
@@ -72,28 +122,35 @@ public struct ExpenseListView: View {
         }
     }
 
+    private func dayLabel(_ day: Date) -> String {
+        let calendar = Calendar.current
+        if calendar.isDateInToday(day) { return "Today" }
+        if calendar.isDateInYesterday(day) { return "Yesterday" }
+        return day.formatted(.dateTime.weekday(.wide).day().month(.wide))
+    }
+
     private var categoryFilterBar: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                FilterChip(title: "All", symbol: nil, isSelected: selectedCategory == nil) {
+                FilterChip(title: "All", symbol: nil, color: .brand, isSelected: selectedCategory == nil) {
                     selectedCategory = nil
                 }
                 ForEach(ExpenseCategory.allCases) { category in
-                    FilterChip(title: category.title, symbol: category.symbol,
+                    FilterChip(title: category.title, symbol: category.symbol, color: category.color,
                                isSelected: selectedCategory == category) {
                         selectedCategory = selectedCategory == category ? nil : category
                     }
                 }
             }
-            .padding(.horizontal)
+            .padding(.horizontal, Metrics.pageMargin)
             .padding(.vertical, 8)
         }
     }
 
-    private func delete(at offsets: IndexSet) {
+    private func delete(_ expense: Expense) {
         let repo = ExpenseRepository(context: context)
         do {
-            for index in offsets { try repo.delete(filteredExpenses[index]) }
+            try repo.delete(expense)
             sync.refreshPending()
             Task { await sync.syncNow() }
         } catch { errorMessage = error.localizedDescription }
@@ -103,6 +160,7 @@ public struct ExpenseListView: View {
 private struct FilterChip: View {
     let title: String
     let symbol: String?
+    let color: Color
     let isSelected: Bool
     let action: () -> Void
 
@@ -113,12 +171,16 @@ private struct FilterChip: View {
             } icon: {
                 if let symbol { Image(systemName: symbol) }
             }
-            .font(.footnote.weight(.medium))
+            .font(Typography.footnoteMedium)
             .padding(.horizontal, 12).padding(.vertical, 6)
             .foregroundStyle(isSelected ? Color.white : Color.primary)
-            .background(isSelected ? Color.accentColor : Color(white: 0.5).opacity(0.15), in: Capsule())
+            .background(isSelected ? color : Color.cardSurface, in: Capsule())
+            .overlay {
+                if !isSelected { Capsule().strokeBorder(Color.hairline, lineWidth: 1) }
+            }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableStyle())
+        .sensoryFeedback(.selection, trigger: isSelected)
     }
 }
 
@@ -126,22 +188,25 @@ private struct ExpenseRow: View {
     let expense: Expense
 
     var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: expense.category.symbol)
-                .frame(width: 36, height: 36)
-                .background(.tint.opacity(0.15), in: Circle())
+        HStack(spacing: Metrics.rowSpacing) {
+            CategoryIcon(category: expense.category)
             VStack(alignment: .leading, spacing: 2) {
-                Text(expense.note.isEmpty ? expense.category.title : expense.note).font(.body)
-                Text(expense.date, format: .dateTime.day().month().year())
-                    .font(.caption).foregroundStyle(.secondary)
+                Text(expense.note.isEmpty ? expense.category.title : expense.note).font(Typography.body)
+                Text(expense.date.formatted(date: .abbreviated, time: .omitted))
+                    .font(Typography.caption).foregroundStyle(.secondary)
             }
             Spacer()
             if expense.syncState == .pending {
-                Image(systemName: "clock").font(.caption).foregroundStyle(.secondary)
+                Image(systemName: "clock").font(Typography.caption).foregroundStyle(.secondary)
                     .accessibilityLabel("Waiting to sync")
             }
-            Text(Money.format(minor: expense.amountMinor)).font(.body.monospacedDigit())
+            Text(Money.format(minor: expense.amountMinor, currencyCode: expense.currencyCode))
+                .font(Typography.bodySemibold.monospacedDigit())
+            Image(systemName: "chevron.right")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(.tertiary)
         }
+        .cardStyle()
         .contentShape(Rectangle())
     }
 }

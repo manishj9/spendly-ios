@@ -15,12 +15,19 @@ struct RecurringExpenseListView: View {
         NavigationStack {
             List {
                 if rules.isEmpty {
-                    ContentUnavailableView("No recurring expenses", systemImage: "repeat",
-                                           description: Text("Tap + to add one, like rent or a subscription."))
+                    EmptyStateCard(symbol: "repeat", title: "No recurring expenses",
+                                   description: "Tap + to add one, like rent or a subscription.",
+                                   actionTitle: "Add recurring expense") { showingNew = true }
+                        .listRowInsets(EdgeInsets(top: 16, leading: Metrics.pageMargin, bottom: 4, trailing: Metrics.pageMargin))
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
                 } else {
                     ForEach(rules) { rule in
                         Button { editing = rule } label: { RecurringExpenseRow(rule: rule) }
-                            .buttonStyle(.plain)
+                            .buttonStyle(PressableStyle())
+                            .listRowInsets(EdgeInsets(top: 4, leading: Metrics.pageMargin, bottom: 4, trailing: Metrics.pageMargin))
+                            .listRowSeparator(.hidden)
+                            .listRowBackground(Color.clear)
                             .swipeActions {
                                 Button("Delete", role: .destructive) { delete(rule) }
                                 Button(rule.isActive ? "Pause" : "Resume") { toggleActive(rule) }
@@ -29,6 +36,9 @@ struct RecurringExpenseListView: View {
                     }
                 }
             }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .background(Color.appBackground)
             .navigationTitle("Recurring expenses")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -62,21 +72,24 @@ private struct RecurringExpenseRow: View {
     let rule: RecurringExpense
 
     var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: rule.category.symbol)
-                .frame(width: 36, height: 36)
-                .background(.tint.opacity(0.15), in: Circle())
+        HStack(spacing: Metrics.rowSpacing) {
+            CategoryIcon(category: rule.category)
+                .opacity(rule.isActive ? 1 : 0.4)
             VStack(alignment: .leading, spacing: 2) {
-                Text(rule.note.isEmpty ? rule.category.title : rule.note).font(.body)
-                Text("Day \(rule.dayOfMonth) of every month").font(.caption).foregroundStyle(.secondary)
+                Text(rule.note.isEmpty ? rule.category.title : rule.note).font(Typography.body)
+                Text("Day \(rule.dayOfMonth) of every month").font(Typography.caption).foregroundStyle(.secondary)
             }
             Spacer()
             if !rule.isActive {
-                Text("Paused").font(.caption).foregroundStyle(.secondary)
+                Text("Paused").font(Typography.caption).foregroundStyle(.secondary)
+                    .padding(.horizontal, 8).padding(.vertical, 3)
+                    .background(.secondary.opacity(0.15), in: Capsule())
             }
-            Text(Money.format(minor: rule.amountMinor)).font(.body.monospacedDigit())
+            Text(Money.format(minor: rule.amountMinor, currencyCode: rule.currencyCode))
+                .font(Typography.bodySemibold.monospacedDigit())
                 .foregroundStyle(rule.isActive ? .primary : .secondary)
         }
+        .cardStyle()
         .contentShape(Rectangle())
     }
 }

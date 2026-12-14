@@ -57,7 +57,8 @@ struct FirestoreRemoteStore: RemoteStore {
          "date": Timestamp(date: r.date),
          "createdAt": Timestamp(date: r.createdAt),
          "updatedAt": FieldValue.serverTimestamp(),
-         "isDeleted": r.isDeleted]
+         "isDeleted": r.isDeleted,
+         "currencyCode": r.currencyCode]
     }
 
     private static func decode(_ doc: QueryDocumentSnapshot) -> ExpenseDTO? {
@@ -72,6 +73,8 @@ struct FirestoreRemoteStore: RemoteStore {
         return ExpenseDTO(id: id, amountMinor: amount, category: category,
                           note: data["note"] as? String ?? "",
                           date: date, createdAt: createdAt, updatedAt: updatedAt,
-                          isDeleted: data["isDeleted"] as? Bool ?? false)
+                          isDeleted: data["isDeleted"] as? Bool ?? false,
+                          // Missing on documents written before currency support shipped.
+                          currencyCode: data["currencyCode"] as? String ?? Money.homeCurrency)
     }
 }

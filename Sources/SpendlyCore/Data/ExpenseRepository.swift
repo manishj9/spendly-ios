@@ -33,23 +33,26 @@ public final class ExpenseRepository {
 
     @discardableResult
     public func add(amountMinor: Int, category: ExpenseCategory, note: String = "",
-                    date: Date? = nil) throws -> Expense {
+                    date: Date? = nil, currencyCode: String = Money.homeCurrency) throws -> Expense {
         guard amountMinor > 0 else { throw ExpenseError.invalidAmount }
         let t = stamp()
         let expense = Expense(amountMinor: amountMinor, category: category, note: note,
-                              date: date ?? t, createdAt: t, updatedAt: t)
+                              date: date ?? t, createdAt: t, updatedAt: t, currencyCode: currencyCode)
         context.insert(expense)
         try context.save()
         return expense
     }
 
+    /// `currencyCode: nil` (the default) leaves the expense's currency as it was — every existing
+    /// caller that doesn't deal in currencies at all should never silently reset one to `homeCurrency`.
     public func update(_ expense: Expense, amountMinor: Int, category: ExpenseCategory,
-                       note: String, date: Date) throws {
+                       note: String, date: Date, currencyCode: String? = nil) throws {
         guard amountMinor > 0 else { throw ExpenseError.invalidAmount }
         expense.amountMinor = amountMinor
         expense.category = category
         expense.note = note
         expense.date = date
+        if let currencyCode { expense.currencyCode = currencyCode }
         touch(expense)
         try context.save()
     }
@@ -61,11 +64,12 @@ public final class ExpenseRepository {
         try context.save()
     }
 
+    /// Filters `isDeleted` in Swift rather than in the fetch predicate: some SwiftData versions
+    /// mis-evaluate `#Predicate { $0.isDeleted == false }` for a row whose Bool was flipped to
+    /// `true` after insert (as opposed to one created that way), wrongly still including it.
     public func activeExpenses() throws -> [Expense] {
-        let descriptor = FetchDescriptor<Expense>(
-            predicate: #Predicate { $0.isDeleted == false },
-            sortBy: [SortDescriptor(\.date, order: .reverse)])
-        return try context.fetch(descriptor)
+        try context.fetch(FetchDescriptor<Expense>(sortBy: [SortDescriptor(\.date, order: .reverse)]))
+            .filter { !$0.isDeleted }
     }
 
     public func pendingCount() throws -> Int {
