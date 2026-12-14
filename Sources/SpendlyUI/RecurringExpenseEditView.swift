@@ -36,7 +36,7 @@ struct RecurringExpenseEditView: View {
                     detailsCard
                     footerNote
                     if let errorMessage {
-                        Text(errorMessage).font(Typography.footnote).foregroundStyle(Color.dangerColor)
+                        ErrorBanner(errorMessage)
                     }
                     Button("Save", action: save)
                         .buttonStyle(PrimaryButtonStyle())

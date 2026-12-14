@@ -76,8 +76,9 @@ private extension UIColor {
 #endif
 
 public extension Color {
-    /// The screen background every card sits on: a fresh, light alabaster-mint canvas.
-    static var appBackground: Color { Color(light: 0xF5FBF6, dark: 0x0F1512) }
+    /// The screen background every card sits on: plain white, matching the card surface so the
+    /// whole app reads as one flat white canvas, cards separated only by their hairline border.
+    static var appBackground: Color { Color(light: 0xFFFFFF, dark: 0x0F1512) }
 
     /// The card surface itself: crisp white against the mint background, stepping up cleanly.
     static var cardSurface: Color { Color(light: 0xFFFFFF, dark: 0x171D1B) }
@@ -349,5 +350,41 @@ public struct EmptyStateCard: View {
         .padding(.vertical, 32).padding(.horizontal, 24)
         .frame(maxWidth: .infinity)
         .cardStyle()
+    }
+}
+
+/// A minimal, theme-matched error banner — used everywhere an operation fails instead of a mix
+/// of the system's default `.alert` styling and plain red text, so every failure reads the same
+/// way across the app.
+public struct ErrorBanner: View {
+    let message: String
+    var dismiss: (() -> Void)?
+
+    public init(_ message: String, dismiss: (() -> Void)? = nil) {
+        self.message = message
+        self.dismiss = dismiss
+    }
+
+    public var body: some View {
+        HStack(alignment: .top, spacing: 8) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .font(.system(size: 13, weight: .medium))
+                .padding(.top, 1)
+            Text(message)
+                .font(Typography.footnoteMedium)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            if let dismiss {
+                Button(action: dismiss) {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 11, weight: .semibold))
+                }
+                .buttonStyle(PressableStyle())
+            }
+        }
+        .foregroundStyle(Color.dangerColor)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(Color.dangerColor.opacity(0.12), in: RoundedRectangle(cornerRadius: Metrics.chipCorner, style: .continuous))
     }
 }

@@ -99,9 +99,15 @@ public struct ExpenseListView: View {
             .safeAreaInset(edge: .top, spacing: 0) {
                 VStack(spacing: 0) {
                     SyncBannerView()
+                    if let errorMessage {
+                        ErrorBanner(errorMessage) { self.errorMessage = nil }
+                            .padding(.horizontal, Metrics.pageMargin)
+                            .padding(.top, 8)
+                    }
                     if !expenses.isEmpty { categoryFilterBar }
                 }
                 .background(Color.appBackground)
+                .animation(.easeOut(duration: 0.15), value: errorMessage)
             }
             .navigationTitle("Expenses")
             #if os(iOS)
@@ -118,9 +124,6 @@ public struct ExpenseListView: View {
             .sheet(isPresented: $showingNew) { ExpenseEditView(expense: nil) }
             .sheet(isPresented: $showingRecurring) { RecurringExpenseListView() }
             .sheet(item: $editing) { ExpenseEditView(expense: $0) }
-            .alert("Something went wrong", isPresented: .constant(errorMessage != nil)) {
-                Button("OK") { errorMessage = nil }
-            } message: { Text(errorMessage ?? "") }
             .refreshable { await sync.syncNow() }
         }
     }

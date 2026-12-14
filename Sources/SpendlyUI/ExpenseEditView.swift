@@ -35,7 +35,7 @@ struct ExpenseEditView: View {
                     categoryPicker
                     detailsCard
                     if let errorMessage {
-                        Text(errorMessage).font(Typography.footnote).foregroundStyle(Color.dangerColor)
+                        ErrorBanner(errorMessage)
                     }
                     Button("Save", action: save)
                         .buttonStyle(PrimaryButtonStyle())

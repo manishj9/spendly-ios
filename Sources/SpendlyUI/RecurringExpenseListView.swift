@@ -39,6 +39,15 @@ struct RecurringExpenseListView: View {
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .background(Color.appBackground)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if let errorMessage {
+                    ErrorBanner(errorMessage) { self.errorMessage = nil }
+                        .padding(.horizontal, Metrics.pageMargin)
+                        .padding(.top, 8)
+                        .background(Color.appBackground)
+                }
+            }
+            .animation(.easeOut(duration: 0.15), value: errorMessage)
             .navigationTitle("Recurring expenses")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -51,9 +60,6 @@ struct RecurringExpenseListView: View {
             }
             .sheet(isPresented: $showingNew) { RecurringExpenseEditView(rule: nil) }
             .sheet(item: $editing) { RecurringExpenseEditView(rule: $0) }
-            .alert("Something went wrong", isPresented: .constant(errorMessage != nil)) {
-                Button("OK") { errorMessage = nil }
-            } message: { Text(errorMessage ?? "") }
         }
     }
 
