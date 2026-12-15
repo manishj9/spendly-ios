@@ -4,6 +4,9 @@ import SpendlyCore
 
 /// Sheet for setting a monthly spending limit per category.
 /// Leaving a field blank removes that category's budget.
+///
+/// Drawn as our own bottom-anchored panel inside a `.fullScreenCover`, not a system `.sheet` — see
+/// the matching note on `ExpenseDetailView` for why.
 struct BudgetEditView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
@@ -14,7 +17,37 @@ struct BudgetEditView: View {
     @State private var hasLoaded = false
 
     var body: some View {
-        NavigationStack {
+        ZStack(alignment: .bottom) {
+            Color.black.opacity(0.35)
+                .ignoresSafeArea()
+                .onTapGesture { dismiss() }
+
+            panel
+                .ignoresSafeArea(edges: .bottom)
+        }
+        .presentationBackground(.clear)
+        .onAppear(perform: load)
+    }
+
+    private var panel: some View {
+        VStack(spacing: 0) {
+            Capsule()
+                .fill(Color.secondary.opacity(0.35))
+                .frame(width: 36, height: 5)
+                .padding(.top, 8)
+
+            HStack {
+                Button("Cancel") { dismiss() }
+                    .buttonStyle(PillButtonStyle(filled: false))
+                Spacer()
+            }
+            .overlay {
+                Text("Budget").font(Typography.headline)
+            }
+            .padding(.horizontal, Metrics.pageMargin)
+            .padding(.top, 12)
+            .padding(.bottom, 4)
+
             ScrollView {
                 VStack(spacing: Metrics.sectionSpacing) {
                     categoryCard
@@ -26,21 +59,16 @@ struct BudgetEditView: View {
                     Button("Save", action: save).buttonStyle(PrimaryButtonStyle())
                 }
                 .padding(.horizontal, Metrics.pageMargin)
-                .padding(.vertical, 16)
+                .padding(.top, 16)
             }
-            .background(Color.appBackground)
-            .navigationTitle("Budget")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-            }
-            .onAppear(perform: load)
+
+            // Breathing room above the home indicator, since the panel's own height is now
+            // content-driven rather than a fixed detent height.
+            Color.clear.frame(height: 40)
         }
-        // Fixed-height form, not a scrolling list — see the matching note in ExpenseEditView.
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
+        .frame(maxWidth: .infinity)
+        .background(Color.appBackground)
+        .clipShape(.rect(topLeadingRadius: 20, topTrailingRadius: 20))
     }
 
     private func load() {
