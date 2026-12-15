@@ -42,9 +42,14 @@ struct AccountView: View {
                     if let errorMessage {
                         ErrorBanner(errorMessage)
                     }
+
+                    // Not a `.safeAreaInset`: `TabView` doesn't forward an ancestor inset down
+                    // into this `NavigationStack`'s own ScrollView, so the floating tab bar's
+                    // clearance is reserved as literal trailing content instead. See `AnimatedTabBar`.
+                    Color.clear.frame(height: Metrics.floatingTabBarClearance)
                 }
                 .padding(.horizontal, Metrics.pageMargin)
-                .padding(.vertical, 16)
+                .padding(.top, 16)
             }
             .background(Color.appBackground)
             .navigationTitle("Account")
@@ -59,16 +64,19 @@ struct AccountView: View {
             } message: {
                 Text("This permanently deletes your account and every expense you've recorded. This can't be undone.")
             }
+            #if os(iOS)
+            .toolbar(.hidden, for: .tabBar)
+            #endif
         }
     }
 
     private var profileCard: some View {
         HStack(spacing: Metrics.rowSpacing) {
             Image(systemName: "person.fill")
-                .font(.system(size: 22, weight: .medium))
+                .font(.system(size: 20, weight: .medium))
                 .foregroundStyle(.white)
                 .frame(width: 48, height: 48)
-                .background(Color.brand, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(Color.brand, in: Circle())
             VStack(alignment: .leading, spacing: 2) {
                 Text("Signed in").font(Typography.bodyMedium)
                 Text("Expenses sync automatically across your devices")
