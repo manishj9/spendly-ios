@@ -9,7 +9,7 @@ public struct ExpenseListView: View {
     @Query(sort: \Expense.date, order: .reverse) private var allExpenses: [Expense]
     private var expenses: [Expense] { allExpenses.filter { !$0.isDeleted } }
 
-    @State private var editing: Expense?
+    @State private var viewing: Expense?
     @State private var showingNew = false
     @State private var showingRecurring = false
     @State private var errorMessage: String?
@@ -39,37 +39,36 @@ public struct ExpenseListView: View {
     public var body: some View {
         NavigationStack {
             List {
-                if !filteredExpenses.isEmpty {
-                    HStack {
-                        Text("\(filteredExpenses.count) expense\(filteredExpenses.count == 1 ? "" : "s")")
-                        Spacer()
-                        Text(Money.format(minor: filteredTotalMinor)).monospacedDigit()
+                // Day labels are plain rows, not `Section` headers: a `Section` carries its own
+                // fixed structural spacing above it that `listRowInsets` can't override, which is
+                // what made the gap above "Wednesday, 16 December" so much larger than intended.
+                ForEach(groupedByDay, id: \.day) { group in
+                    Text(dayLabel(group.day))
+                        .font(Typography.subheadlineSemibold)
+                        .foregroundStyle(.secondary)
+                        .listRowInsets(EdgeInsets(top: 12, leading: Metrics.pageMargin, bottom: 4, trailing: Metrics.pageMargin))
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
+                    ForEach(group.expenses) { expense in
+                        Button { viewing = expense } label: { ExpenseRow(expense: expense) }
+                            .buttonStyle(PressableStyle())
+                            .listRowInsets(EdgeInsets(top: 4, leading: Metrics.pageMargin, bottom: 4, trailing: Metrics.pageMargin))
+                            .listRowSeparator(.hidden)
+                            .listRowBackground(Color.clear)
+                            .swipeActions(edge: .trailing) {
+                                Button("Delete", role: .destructive) { delete(expense) }
+                            }
                     }
-                    .font(Typography.footnoteMedium)
-                    .foregroundStyle(.secondary)
-                    .listRowInsets(EdgeInsets(top: 0, leading: Metrics.pageMargin, bottom: 8, trailing: Metrics.pageMargin))
+                }
+                // Literal row content, not a `.safeAreaInset`: `TabView` doesn't forward an
+                // ancestor inset down into this `NavigationStack`'s own List, so the only
+                // reliable way to keep the last real row clear of the floating tab bar is to
+                // reserve the space inside the List's own content. See `AnimatedTabBar`.
+                Color.clear
+                    .frame(height: Metrics.floatingTabBarClearance)
+                    .listRowInsets(EdgeInsets())
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
-                }
-                ForEach(groupedByDay, id: \.day) { group in
-                    Section {
-                        ForEach(group.expenses) { expense in
-                            Button { editing = expense } label: { ExpenseRow(expense: expense) }
-                                .buttonStyle(PressableStyle())
-                                .listRowInsets(EdgeInsets(top: 4, leading: Metrics.pageMargin, bottom: 4, trailing: Metrics.pageMargin))
-                                .listRowSeparator(.hidden)
-                                .listRowBackground(Color.clear)
-                                .swipeActions(edge: .trailing) {
-                                    Button("Delete", role: .destructive) { delete(expense) }
-                                }
-                        }
-                    } header: {
-                        Text(dayLabel(group.day))
-                            .font(Typography.subheadlineSemibold)
-                            .foregroundStyle(.secondary)
-                            .textCase(nil)
-                    }
-                }
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
@@ -105,6 +104,22 @@ public struct ExpenseListView: View {
                             .padding(.top, 8)
                     }
                     if !expenses.isEmpty { categoryFilterBar }
+                    // Pinned to the top chrome, not scrolled with the list, so the running total
+                    // stays in view (and up to date against the active filter) while scrolling.
+                    if !filteredExpenses.isEmpty {
+                        HStack {
+                            Text("\(filteredExpenses.count) expense\(filteredExpenses.count == 1 ? "" : "s")")
+                                .font(Typography.subheadline)
+                                .foregroundStyle(.secondary)
+                            Spacer()
+                            Text(Money.format(minor: filteredTotalMinor))
+                                .font(Typography.bodySemibold.monospacedDigit())
+                                .foregroundStyle(.primary)
+                        }
+                        .padding(.horizontal, Metrics.pageMargin)
+                        .padding(.top, 8)
+                        .padding(.bottom, 8)
+                    }
                 }
                 .background(Color.appBackground)
                 .animation(.easeOut(duration: 0.15), value: errorMessage)
@@ -123,8 +138,17 @@ public struct ExpenseListView: View {
             }
             .sheet(isPresented: $showingNew) { ExpenseEditView(expense: nil) }
             .sheet(isPresented: $showingRecurring) { RecurringExpenseListView() }
-            .sheet(item: $editing) { ExpenseEditView(expense: $0) }
+            // A full-screen cover, not a sheet: ExpenseDetailView draws its own bottom panel that
+            // reaches the screen edges, which a system sheet's floating "form" card can't do.
+            #if os(iOS)
+            .fullScreenCover(item: $viewing) { ExpenseDetailView(expense: $0) }
+            #else
+            .sheet(item: $viewing) { ExpenseDetailView(expense: $0) }
+            #endif
             .refreshable { await sync.syncNow() }
+            #if os(iOS)
+            .toolbar(.hidden, for: .tabBar)
+            #endif
         }
     }
 
