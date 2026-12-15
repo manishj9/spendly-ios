@@ -64,13 +64,24 @@ struct RecurringExpenseListView: View {
     }
 
     private func toggleActive(_ rule: RecurringExpense) {
-        do { try RecurringExpenseRepository(context: context).setActive(rule, isActive: !rule.isActive) }
-        catch { errorMessage = error.localizedDescription }
+        do {
+            try RecurringExpenseRepository(context: context).setActive(rule, isActive: !rule.isActive)
+            rescheduleReminders()
+        } catch { errorMessage = error.localizedDescription }
     }
 
     private func delete(_ rule: RecurringExpense) {
-        do { try RecurringExpenseRepository(context: context).delete(rule) }
-        catch { errorMessage = error.localizedDescription }
+        do {
+            try RecurringExpenseRepository(context: context).delete(rule)
+            rescheduleReminders()
+        } catch { errorMessage = error.localizedDescription }
+    }
+
+    /// Re-fetches from `context` rather than using the `@Query`-backed `rules` property, which
+    /// may not have refreshed yet in the same run loop turn as the save that just happened.
+    private func rescheduleReminders() {
+        let current = (try? RecurringExpenseRepository(context: context).all()) ?? []
+        Task { await NotificationService.shared.rescheduleRecurringReminders(current) }
     }
 }
 

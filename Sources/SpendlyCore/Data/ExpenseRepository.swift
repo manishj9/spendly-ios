@@ -9,9 +9,14 @@ public enum ExpenseError: Error, Equatable {
 }
 
 public enum SpendlyStore {
+    /// Lives in the shared App Group container, not the app's own sandbox, so the Home Screen
+    /// widget extension (a separate process and bundle) can open the same store read-only.
+    public static let appGroupID = "group.com.manishjawale.spendly"
+
     public static func makeContainer(inMemory: Bool = false) throws -> ModelContainer {
         try ModelContainer(for: Expense.self, Budget.self, RecurringExpense.self,
-                           configurations: ModelConfiguration(isStoredInMemoryOnly: inMemory))
+                           configurations: ModelConfiguration(isStoredInMemoryOnly: inMemory,
+                                                              groupContainer: .identifier(appGroupID)))
     }
 }
 

@@ -54,6 +54,11 @@ struct ExpenseEditView: View {
             }
             .onAppear { amountFocused = expense == nil }
         }
+        // The content is a fixed, short form, not a scrolling list — a `.large` sheet (the
+        // system default) leaves most of the screen as dead space below "Save". `.medium` fits
+        // it closely; `.large` stays reachable by dragging up for comfortable keyboard room.
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
     }
 
     private var amountEntry: some View {
@@ -132,6 +137,7 @@ struct ExpenseEditView: View {
     private func save() {
         guard let amount = parsedAmount else { return }
         let repo = ExpenseRepository(context: context)
+        let wasOver = budgetStatus(for: category, month: date)?.level == .over
         do {
             if let expense {
                 try repo.update(expense, amountMinor: amount, category: category, note: note,
@@ -142,7 +148,23 @@ struct ExpenseEditView: View {
             }
             sync.refreshPending()
             Task { await sync.syncNow() }
+            if let status = budgetStatus(for: category, month: date) {
+                NotificationService.shared.notifyIfNewlyOverBudget(status, wasOver: wasOver)
+            }
             dismiss()
         } catch { errorMessage = error.localizedDescription }
+    }
+
+    /// `nil` when the category has no budget set. Re-fetched fresh before and after the save so
+    /// `save()` can tell whether this save is what just pushed the category over.
+    private func budgetStatus(for category: ExpenseCategory, month: Date) -> BudgetStatus? {
+        guard let limitMinor = try? context.fetch(FetchDescriptor<Budget>(
+            predicate: #Predicate { $0.categoryRaw == category.rawValue })).first?.limitMinor,
+            limitMinor > 0
+        else { return nil }
+        let expenses = (try? context.fetch(FetchDescriptor<Expense>())) ?? []
+        let spent = MonthlySummary(expenses: expenses, month: month)
+            .byCategory.first { $0.category == category }?.totalMinor ?? 0
+        return BudgetStatus(category: category, limitMinor: limitMinor, spentMinor: spent)
     }
 }

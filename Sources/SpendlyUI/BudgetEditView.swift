@@ -38,6 +38,9 @@ struct BudgetEditView: View {
             }
             .onAppear(perform: load)
         }
+        // Fixed-height form, not a scrolling list — see the matching note in ExpenseEditView.
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
     }
 
     private func load() {

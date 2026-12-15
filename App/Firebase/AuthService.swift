@@ -88,7 +88,7 @@ final class AuthService {
               let tokenData = appleCredential.identityToken,
               let idToken = String(data: tokenData, encoding: .utf8)
         else { throw AuthServiceError.invalidAppleCredential }
-        return OAuthProvider.credential(withProviderID: "apple.com", idToken: idToken, rawNonce: rawNonce)
+        return OAuthProvider.credential(providerID: .apple, idToken: idToken, rawNonce: rawNonce)
     }
 
     /// Apple's recommended recipe: ASCII characters drawn from a secure random byte stream.

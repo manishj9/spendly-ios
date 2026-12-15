@@ -31,9 +31,13 @@ public struct DashboardView: View {
                         categoryChart
                         dailyChart
                     }
+                    // Not a `.safeAreaInset`: `TabView` doesn't forward an ancestor inset down
+                    // into this `NavigationStack`'s own ScrollView, so the floating tab bar's
+                    // clearance is reserved as literal trailing content instead. See `AnimatedTabBar`.
+                    Color.clear.frame(height: Metrics.floatingTabBarClearance)
                 }
                 .padding(.horizontal, Metrics.pageMargin)
-                .padding(.vertical, 16)
+                .padding(.top, 16)
             }
             .background(Color.appBackground)
             .navigationTitle("Summary")
@@ -47,6 +51,9 @@ public struct DashboardView: View {
                 }
             }
             .sheet(isPresented: $editingBudget) { BudgetEditView() }
+            #if os(iOS)
+            .toolbar(.hidden, for: .tabBar)
+            #endif
         }
     }
 
