@@ -18,6 +18,11 @@ public enum Metrics {
     /// Fixed horizontal margin for every screen's content, so left/right breathing room never
     /// drifts between screens.
     public static let pageMargin: CGFloat = 20
+    /// Space every tab's own scroll content must reserve at the bottom so its last row clears
+    /// the floating `AnimatedTabBar`. `TabView` doesn't forward a `.safeAreaInset` applied
+    /// outside it down into each tab's own `NavigationStack`, so each tab adds this itself
+    /// rather than relying on that propagation.
+    public static let floatingTabBarClearance: CGFloat = 92
 }
 
 /// Card grouping used in place of List/Form section backgrounds, so related content reads as one
@@ -103,52 +108,78 @@ public extension Color {
 }
 
 public extension Font {
-    /// The installed Lexend named instance for a given weight (the app's only typeface).
-    static func lexend(_ size: CGFloat, weight: Weight = .regular, relativeTo textStyle: TextStyle = .body) -> Font {
-        .custom(lexendPostScriptName(weight), size: size, relativeTo: textStyle)
+    /// The installed Lato named instance for a given weight (the app's only typeface). Lato is a
+    /// humanist sans with a neutral, business-appropriate voice — distinct letterforms at small
+    /// sizes and a full weight range, which is what the hierarchy below relies on.
+    static func lato(_ size: CGFloat, weight: Weight = .regular, relativeTo textStyle: TextStyle = .body) -> Font {
+        .custom(latoPostScriptName(weight), size: size, relativeTo: textStyle)
     }
 
-    private static func lexendPostScriptName(_ weight: Weight) -> String {
+    private static func latoPostScriptName(_ weight: Weight) -> String {
         switch weight {
-        case .black, .heavy: "Lexend-Black"
-        case .bold: "Lexend-Bold"
-        case .semibold: "Lexend-SemiBold"
-        case .medium: "Lexend-Medium"
-        case .light, .ultraLight, .thin: "Lexend-Light"
-        default: "Lexend-Regular"
+        case .black, .heavy: "Lato-Black"
+        case .bold: "Lato-Bold"
+        case .semibold: "Lato-SemiBold"
+        case .medium: "Lato-Medium"
+        case .light, .ultraLight, .thin: "Lato-Light"
+        default: "Lato-Regular"
         }
     }
 }
 
-/// The app's whole type scale — every text style used anywhere in the app, all on Lexend, all
+/// The app's whole type scale — every text style used anywhere in the app, all on Lato, all
 /// scaling with Dynamic Type via `relativeTo`. Screens reach for these instead of ad hoc
 /// `.font()` calls so the hierarchy stays consistent and a type change happens in one place.
+///
+/// Five tiers, each with one job, so two labels on screen together are never ambiguous about
+/// which one matters more:
+/// 1. **Display** — the one hero figure a screen exists to show (amount fields, dashboard total).
+/// 2. **Title** — screen/app identity and section headers.
+/// 3. **Body** — primary reading text (row titles, form values).
+/// 4. **Support** — secondary/metadata text (dates, subtitles, helper copy).
+/// 5. **Micro** — the smallest labels (badges, tab bar, timestamps).
 public enum Typography {
+    // MARK: Display — the figure a screen is built around.
+
     /// Amount-entry fields (add/edit expense, recurring rule).
-    public static let display = Font.lexend(43, weight: .bold, relativeTo: .largeTitle)
+    public static let display = Font.lato(43, weight: .bold, relativeTo: .largeTitle)
     /// The dashboard's "spent this month" figure.
-    public static let heroNumber = Font.lexend(36, weight: .bold, relativeTo: .largeTitle)
+    public static let heroNumber = Font.lato(36, weight: .bold, relativeTo: .largeTitle)
     /// The budget editor's overall-amount field.
-    public static let budgetNumber = Font.lexend(32, weight: .bold, relativeTo: .largeTitle)
+    public static let budgetNumber = Font.lato(32, weight: .bold, relativeTo: .largeTitle)
+
+    // MARK: Title — identity and section structure.
+
     /// App name / screen title.
-    public static let largeTitle = Font.lexend(25, weight: .bold, relativeTo: .title)
+    public static let largeTitle = Font.lato(25, weight: .bold, relativeTo: .title)
     /// The currency symbol/code beside an amount field.
-    public static let currencyPrefix = Font.lexend(21, weight: .medium, relativeTo: .title2)
+    public static let currencyPrefix = Font.lato(21, weight: .medium, relativeTo: .title2)
+    /// The splash screen's cascading "SPENDLY" wordmark.
+    public static let wordmark = Font.lato(19, weight: .bold, relativeTo: .title3)
     /// Section headers ("Budget", "Last 6 months", …).
-    public static let headline = Font.lexend(16, weight: .semibold, relativeTo: .headline)
-    public static let body = Font.lexend(15, weight: .regular, relativeTo: .body)
-    public static let bodyMedium = Font.lexend(15, weight: .medium, relativeTo: .body)
-    public static let bodySemibold = Font.lexend(15, weight: .semibold, relativeTo: .body)
-    public static let subheadline = Font.lexend(13, weight: .medium, relativeTo: .subheadline)
-    public static let subheadlineSemibold = Font.lexend(13, weight: .semibold, relativeTo: .subheadline)
-    public static let footnote = Font.lexend(12, weight: .regular, relativeTo: .footnote)
-    public static let footnoteMedium = Font.lexend(12, weight: .medium, relativeTo: .footnote)
-    public static let footnoteSemibold = Font.lexend(12, weight: .semibold, relativeTo: .footnote)
-    public static let caption = Font.lexend(11, weight: .medium, relativeTo: .caption)
-    public static let caption2 = Font.lexend(10, weight: .medium, relativeTo: .caption2)
+    public static let headline = Font.lato(16, weight: .semibold, relativeTo: .headline)
+
+    // MARK: Body — primary reading text.
+
+    public static let body = Font.lato(15, weight: .regular, relativeTo: .body)
+    public static let bodyMedium = Font.lato(15, weight: .medium, relativeTo: .body)
+    public static let bodySemibold = Font.lato(15, weight: .semibold, relativeTo: .body)
+
+    // MARK: Support — secondary and metadata text.
+
+    public static let subheadline = Font.lato(13, weight: .medium, relativeTo: .subheadline)
+    public static let subheadlineSemibold = Font.lato(13, weight: .semibold, relativeTo: .subheadline)
+    public static let footnote = Font.lato(12, weight: .regular, relativeTo: .footnote)
+    public static let footnoteMedium = Font.lato(12, weight: .medium, relativeTo: .footnote)
+    public static let footnoteSemibold = Font.lato(12, weight: .semibold, relativeTo: .footnote)
+
+    // MARK: Micro — the smallest labels.
+
+    public static let caption = Font.lato(11, weight: .medium, relativeTo: .caption)
+    public static let caption2 = Font.lato(10, weight: .medium, relativeTo: .caption2)
 
     /// Navigation bar titles and tab bar labels are UIKit chrome SwiftUI's `Font` can't reach;
-    /// this puts them on Lexend too, so the one call from `SpendlyApp.init()` finishes the type
+    /// this puts them on Lato too, so the one call from `SpendlyApp.init()` finishes the type
     /// system everywhere, not just on screen content.
     public static func configureGlobalAppearance() {
         #if os(iOS)
@@ -156,8 +187,8 @@ public enum Typography {
         // state, so the accent color has to be named explicitly here or both bars fall back to
         // system blue instead of AccentColor.
         let tint = UIColor(named: "AccentColor") ?? .systemGreen
-        let largeTitleFont = UIFont(name: "Lexend-Bold", size: 30) ?? .systemFont(ofSize: 30, weight: .bold)
-        let titleFont = UIFont(name: "Lexend-SemiBold", size: 15) ?? .systemFont(ofSize: 15, weight: .semibold)
+        let largeTitleFont = UIFont(name: "Lato-Bold", size: 30) ?? .systemFont(ofSize: 30, weight: .bold)
+        let titleFont = UIFont(name: "Lato-SemiBold", size: 15) ?? .systemFont(ofSize: 15, weight: .semibold)
         let navAppearance = UINavigationBarAppearance()
         navAppearance.configureWithDefaultBackground()
         navAppearance.titleTextAttributes = [.font: titleFont]
@@ -167,7 +198,7 @@ public enum Typography {
         UINavigationBar.appearance().compactAppearance = navAppearance
         UINavigationBar.appearance().tintColor = tint
 
-        let tabFont = UIFont(name: "Lexend-Medium", size: 10) ?? .systemFont(ofSize: 10, weight: .medium)
+        let tabFont = UIFont(name: "Lato-Medium", size: 10) ?? .systemFont(ofSize: 10, weight: .medium)
         let itemAppearance = UITabBarItemAppearance()
         itemAppearance.normal.titleTextAttributes = [.font: tabFont]
         itemAppearance.selected.titleTextAttributes = [.font: tabFont, .foregroundColor: tint]
