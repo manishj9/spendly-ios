@@ -232,6 +232,9 @@ private struct ForgotPasswordView: View {
                 }
             }
         }
+        // Short, fixed-height form — see the matching note on ExpenseEditView's sheet.
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
     }
 
     private func submit() {

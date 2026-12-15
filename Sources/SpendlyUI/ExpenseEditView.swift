@@ -54,6 +54,11 @@ struct ExpenseEditView: View {
             }
             .onAppear { amountFocused = expense == nil }
         }
+        // The content is a fixed, short form, not a scrolling list — a `.large` sheet (the
+        // system default) leaves most of the screen as dead space below "Save". `.medium` fits
+        // it closely; `.large` stays reachable by dragging up for comfortable keyboard room.
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
     }
 
     private var amountEntry: some View {
