@@ -8,6 +8,10 @@ import SpendlyUI
 @main
 struct SpendlyApp: App {
     @State private var auth = AuthService()
+    // Firebase restores a cached session near-instantly, which would otherwise cut the splash's
+    // entrance-then-zoom-out sequence off before it can finish playing. Matches SplashView's own
+    // timing (zoom-out ends at ~1.4s) with a little headroom, without noticeably delaying launch.
+    @State private var minimumSplashElapsed = false
     private let container: ModelContainer
 
     init() {
@@ -26,7 +30,7 @@ struct SpendlyApp: App {
     var body: some Scene {
         WindowGroup {
             Group {
-                if auth.isLoading {
+                if auth.isLoading || !minimumSplashElapsed {
                     SplashView().transition(.opacity)
                 } else if let userID = auth.userID {
                     SignedInRoot(userID: userID).id(userID)
@@ -34,10 +38,15 @@ struct SpendlyApp: App {
                     AuthView()
                 }
             }
-            .animation(.easeInOut(duration: 0.25), value: auth.isLoading)
+            .animation(.easeInOut(duration: 0.18), value: auth.isLoading)
+            .animation(.easeInOut(duration: 0.18), value: minimumSplashElapsed)
             .environment(auth)
             .tint(Color.brand)
             .task { auth.start() }
+            .task {
+                try? await Task.sleep(for: .milliseconds(1450))
+                minimumSplashElapsed = true
+            }
         }
         .modelContainer(container)
     }
@@ -60,7 +69,7 @@ struct SignedInRoot: View {
         .task {
             guard coordinator == nil else { return }
             wipeLocalDataIfDifferentUser()
-            try? RecurringExpenseRepository(context: context).generateDueExpenses()
+            _ = try? RecurringExpenseRepository(context: context).generateDueExpenses()
             let engine = SyncEngine(context: context,
                                     remote: FirestoreRemoteStore(userID: userID),
                                     checkpoints: UserDefaultsCheckpointStore(userID: userID))
