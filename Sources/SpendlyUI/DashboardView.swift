@@ -50,7 +50,13 @@ public struct DashboardView: View {
                         .tint(Color.brand)
                 }
             }
+            // A full-screen cover, not a sheet — BudgetEditView draws its own bottom panel; see
+            // the matching note on ExpenseDetailView.
+            #if os(iOS)
+            .fullScreenCover(isPresented: $editingBudget) { BudgetEditView() }
+            #else
             .sheet(isPresented: $editingBudget) { BudgetEditView() }
+            #endif
             #if os(iOS)
             .toolbar(.hidden, for: .tabBar)
             #endif

@@ -29,9 +29,17 @@ struct ExpenseDetailView: View {
                 .ignoresSafeArea(edges: .bottom)
         }
         .presentationBackground(.clear)
+        // A full-screen cover, not a sheet — ExpenseEditView draws its own bottom panel; see the
+        // matching note on this type.
+        #if os(iOS)
+        .fullScreenCover(isPresented: $showingEdit) {
+            ExpenseEditView(expense: expense)
+        }
+        #else
         .sheet(isPresented: $showingEdit) {
             ExpenseEditView(expense: expense)
         }
+        #endif
     }
 
     private var panel: some View {

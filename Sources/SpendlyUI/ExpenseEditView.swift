@@ -2,6 +2,8 @@ import SwiftUI
 import SwiftData
 import SpendlyCore
 
+/// Drawn as our own bottom-anchored panel inside a `.fullScreenCover`, not a system `.sheet` — see
+/// the matching note on `ExpenseDetailView` for why.
 struct ExpenseEditView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
@@ -28,7 +30,38 @@ struct ExpenseEditView: View {
     private var parsedAmount: Int? { Money.minorUnits(from: amountText) }
 
     var body: some View {
-        NavigationStack {
+        ZStack(alignment: .bottom) {
+            Color.black.opacity(0.35)
+                .ignoresSafeArea()
+                .onTapGesture { dismiss() }
+
+            panel
+                .ignoresSafeArea(edges: .bottom)
+        }
+        .presentationBackground(.clear)
+        .onAppear { amountFocused = expense == nil }
+    }
+
+    private var panel: some View {
+        VStack(spacing: 0) {
+            Capsule()
+                .fill(Color.secondary.opacity(0.35))
+                .frame(width: 36, height: 5)
+                .padding(.top, 8)
+
+            HStack {
+                Button("Cancel") { dismiss() }
+                    .buttonStyle(PillButtonStyle(filled: false))
+                Spacer()
+            }
+            .overlay {
+                Text(expense == nil ? "New expense" : "Edit expense")
+                    .font(Typography.headline)
+            }
+            .padding(.horizontal, Metrics.pageMargin)
+            .padding(.top, 12)
+            .padding(.bottom, 4)
+
             ScrollView {
                 VStack(spacing: Metrics.sectionSpacing) {
                     amountEntry
@@ -42,23 +75,16 @@ struct ExpenseEditView: View {
                         .disabled(parsedAmount == nil)
                 }
                 .padding(.horizontal, Metrics.pageMargin)
-                .padding(.vertical, 16)
+                .padding(.top, 16)
             }
-            .background(Color.appBackground)
-            .navigationTitle(expense == nil ? "New expense" : "Edit expense")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-            }
-            .onAppear { amountFocused = expense == nil }
+
+            // Breathing room above the home indicator, since the panel's own height is now
+            // content-driven rather than a fixed detent height.
+            Color.clear.frame(height: 40)
         }
-        // The content is a fixed, short form, not a scrolling list — a `.large` sheet (the
-        // system default) leaves most of the screen as dead space below "Save". `.medium` fits
-        // it closely; `.large` stays reachable by dragging up for comfortable keyboard room.
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
+        .frame(maxWidth: .infinity)
+        .background(Color.appBackground)
+        .clipShape(.rect(topLeadingRadius: 20, topTrailingRadius: 20))
     }
 
     private var amountEntry: some View {

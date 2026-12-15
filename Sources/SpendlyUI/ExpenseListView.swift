@@ -136,13 +136,15 @@ public struct ExpenseListView: View {
                     Button { showingNew = true } label: { Label("Add expense", systemImage: "plus") }
                 }
             }
-            .sheet(isPresented: $showingNew) { ExpenseEditView(expense: nil) }
             .sheet(isPresented: $showingRecurring) { RecurringExpenseListView() }
-            // A full-screen cover, not a sheet: ExpenseDetailView draws its own bottom panel that
-            // reaches the screen edges, which a system sheet's floating "form" card can't do.
+            // A full-screen cover, not a sheet: ExpenseDetailView and ExpenseEditView each draw
+            // their own bottom panel that reaches the screen edges, which a system sheet's
+            // floating "form" card can't do.
             #if os(iOS)
+            .fullScreenCover(isPresented: $showingNew) { ExpenseEditView(expense: nil) }
             .fullScreenCover(item: $viewing) { ExpenseDetailView(expense: $0) }
             #else
+            .sheet(isPresented: $showingNew) { ExpenseEditView(expense: nil) }
             .sheet(item: $viewing) { ExpenseDetailView(expense: $0) }
             #endif
             .refreshable { await sync.syncNow() }
