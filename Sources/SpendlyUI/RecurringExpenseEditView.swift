@@ -147,6 +147,8 @@ struct RecurringExpenseEditView: View {
                 sync.refreshPending()
                 Task { await sync.syncNow() }
             }
+            let rules = try repo.all()
+            Task { await NotificationService.shared.rescheduleRecurringReminders(rules) }
             dismiss()
         } catch { errorMessage = error.localizedDescription }
     }

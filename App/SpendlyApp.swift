@@ -67,6 +67,10 @@ struct SignedInRoot: View {
             let new = SyncCoordinator(engine: engine, repository: ExpenseRepository(context: context))
             coordinator = new
             new.start()
+            if await NotificationService.shared.requestAuthorization() {
+                let rules = (try? RecurringExpenseRepository(context: context).all()) ?? []
+                await NotificationService.shared.rescheduleRecurringReminders(rules)
+            }
         }
     }
 
